@@ -68,7 +68,7 @@ namespace UnityPUBG.Scripts.Logic
 
             lootAnimation.startPosition = lootItemPosition;
             lootAnimation.startScale = lootItemModel.transform.localScale;
-            lootAnimation.randomFloatingOffset = new Vector3(UnityEngine.Random.Range(-settings.RandomRange.x, settings.RandomRange.x), UnityEngine.Random.Range(-settings.RandomRange.y, settings.RandomRange.y), UnityEngine.Random.Range(-settings.RandomRange.z, -settings.RandomRange.z));
+            lootAnimation.randomFloatingOffset = new Vector3(UnityEngine.Random.Range(-settings.RandomRange.x, settings.RandomRange.x), UnityEngine.Random.Range(-settings.RandomRange.y, settings.RandomRange.y), UnityEngine.Random.Range(-settings.RandomRange.z, settings.RandomRange.z));
 
             return lootAnimation;
         }

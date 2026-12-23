@@ -26,6 +26,7 @@ namespace UnityPUBG.Scripts.MainMenu
         /// 게임이 시작 했는가?
         /// </summary>
         private bool isStarted = false;
+        private Coroutine flashTextCoroutine;
 
         #region 유니티 메시지
         private void Start()
@@ -34,14 +35,18 @@ namespace UnityPUBG.Scripts.MainMenu
             LoginObjects.SetActive(false);
             isStarted = false;
 
-            StartCoroutine(FlashText());
+            flashTextCoroutine = StartCoroutine(FlashText());
         }
 
         private void Update()
         {
             if (Input.anyKey && !isStarted)
             {
-                StopCoroutine(FlashText());
+                if (flashTextCoroutine != null)
+                {
+                    StopCoroutine(flashTextCoroutine);
+                    flashTextCoroutine = null;
+                }
                 text.gameObject.SetActive(false);
                 LoginObjects.SetActive(true);
                 //GameObject.Find("TitleImage").SetActive(false);

@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityPUBG.Scripts.Utilities;
 using UnityPUBG.Scripts.Logic;
-using UnityEditor;
 using Knife.PostProcessing;
 using UnityPUBG.Scripts.UI;
 
@@ -157,23 +156,29 @@ namespace UnityPUBG.Scripts.Items
         [PunRPC]
         private void UpdateShieldItem(string newItemDataName, float currentShield)
         {
-            if (Item == null || Item.Data.ItemName != newItemDataName)
+            if (Item != null && Item.Data.ItemName == newItemDataName)
             {
-                if (ItemDataCollection.Instance.ItemDataByName.TryGetValue(newItemDataName, out var newItemData))
+                if (Item is ShieldItem existingShieldItem)
                 {
-                    if (newItemData is ArmorData)
-                    {
-                        Item = new ShieldItem(newItemData as ArmorData, currentShield);
-                    }
-                    else
-                    {
-                        Debug.LogError($"{newItemData.ItemName}은 {nameof(ArmorData)}가 아닙니다");
-                    }
+                    existingShieldItem.CurrentShield = currentShield;
+                }
+                return;
+            }
+
+            if (ItemDataCollection.Instance.ItemDataByName.TryGetValue(newItemDataName, out var newItemData))
+            {
+                if (newItemData is ArmorData)
+                {
+                    Item = new ShieldItem(newItemData as ArmorData, currentShield);
                 }
                 else
                 {
-                    Debug.LogError($"{newItemData}와 일치하는 ItemName이 없습니다");
+                    Debug.LogError($"{newItemData.ItemName}은 {nameof(ArmorData)}가 아닙니다");
                 }
+            }
+            else
+            {
+                Debug.LogError($"{newItemDataName}와 일치하는 ItemName이 없습니다");
             }
         }
 

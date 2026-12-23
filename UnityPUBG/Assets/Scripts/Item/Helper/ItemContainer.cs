@@ -101,11 +101,6 @@ namespace UnityPUBG.Scripts.Items
                     }
                 }
             }
-            else
-            {
-                container.Add(itemToFill);
-                itemToFill = Item.EmptyItem;
-            }
             container.Sort();
 
             OnContainerUpdate?.Invoke(this, EventArgs.Empty);

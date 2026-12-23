@@ -28,7 +28,7 @@ namespace UnityPUBG.Scripts.Utilities
         private void Awake()
         {
             backgroundImage = background.gameObject.GetComponent<Image>();
-            handleImage = background.gameObject.GetComponent<Image>();
+            handleImage = handle.gameObject.GetComponent<Image>();
 
             Resize();
         }
@@ -40,7 +40,7 @@ namespace UnityPUBG.Scripts.Utilities
                 if (backgroundImage == null || handleImage == null)
                 {
                     backgroundImage = background.gameObject.GetComponent<Image>();
-                    handleImage = background.gameObject.GetComponent<Image>();
+                    handleImage = handle.gameObject.GetComponent<Image>();
                 }
 
                 Resize();

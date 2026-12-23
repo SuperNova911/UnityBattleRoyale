@@ -329,15 +329,16 @@ namespace UnityPUBG.Scripts.Logic
         {
             playerMovementJoystick.OnJoystickDrag -= PlayerMovementJoystick_OnJoystickDrag;
             playerMovementJoystick.OnJoystickRelease -= PlayerMovementJoystick_OnJoystickRelease;
-            playerAttackJoystick.OnJoystickRelease -= PlayerAttackJoystick_OnJoystickDrag;
+            playerAttackJoystick.OnJoystickDrag -= PlayerAttackJoystick_OnJoystickDrag;
             playerAttackJoystick.OnJoystickRelease -= PlayerAttackJoystick_OnJoystickRelease;
             playerWeaponSwapButton.onClick.RemoveAllListeners();
             playerQuickLootButton.onClick.RemoveAllListeners();
 
             var myPlayer = sender as Player;
+            myPlayer.OnDie -= MyPlayer_OnDie;
             myPlayer.OnCurrentHealthUpdate -= MyPlayer_OnHealthUpdate;
             myPlayer.OnCurrentShieldUpdate -= MyPlayer_OnShieldUpdate;
-            myPlayer.ItemContainer.OnContainerUpdate -= MyPlayer_OnContainerUpdate;
+            myPlayer.OnPrimaryWeaponChange -= MyPlayer_OnPrimaryWeaponChange;
             myPlayer.ItemContainer.OnContainerUpdate -= MyPlayer_OnContainerUpdate;
             myPlayer.ItemContainer.OnContainerResize -= MyPlayer_OnContainerResize;
 

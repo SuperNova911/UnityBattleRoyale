@@ -181,6 +181,11 @@ namespace UnityPUBG.Scripts.MainMenu
         /// <returns></returns>
         private GameObject getFrontObject()
         {
+            if (Camera.main == null)
+            {
+                return null;
+            }
+
             RaycastHit hit;
             GameObject target = null;
 
@@ -199,10 +204,19 @@ namespace UnityPUBG.Scripts.MainMenu
         /// </summary>
         private void setSelectedCharacter()
         {
-            GameObject selectedCharacter;
-            selectedCharacter = getFrontObject();
+            GameObject selectedCharacter = getFrontObject();
+            if (selectedCharacter == null)
+            {
+                selectedCharacterName = "Character_Random";
+                return;
+            }
 
             string[] splitedName = selectedCharacter.name.Split('_');
+            if (splitedName.Length < 2)
+            {
+                selectedCharacterName = "Character_Random";
+                return;
+            }
 
             selectedCharacterName = splitedName[0] + "_" + splitedName[1];
         }

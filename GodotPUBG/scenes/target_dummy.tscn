@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/target_dummy.gd" id="1_target"]
+
+[sub_resource type="CapsuleShape3D" id="TargetShape"]
+radius = 0.6
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="TargetMaterial"]
+albedo_color = Color(0.72, 0.19, 0.16, 1)
+roughness = 0.72
+
+[sub_resource type="CapsuleMesh" id="TargetMesh"]
+material = SubResource("TargetMaterial")
+radius = 0.6
+height = 2.0
+
+[node name="TargetDummy" type="StaticBody3D"]
+script = ExtResource("1_target")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("TargetShape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1, 0)
+mesh = SubResource("TargetMesh")

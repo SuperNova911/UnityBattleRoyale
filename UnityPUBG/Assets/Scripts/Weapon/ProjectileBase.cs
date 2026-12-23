@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityPUBG.Scripts.Entities;
 using UnityPUBG.Scripts.Items;
 using UnityPUBG.Scripts.Logic;
@@ -17,12 +12,11 @@ namespace UnityPUBG.Scripts
         private ProjectileInfo projectileInfo;
         private SphereCollider projectileSphereCollider;
         private Rigidbody projectileRigidbody;
-
-        private readonly static string myPlayerTag = "MyPlayer";
+        private Transform firingOwner;
+        private bool isInPool;
 
         public bool isFired { get; private set; }
 
-        #region 유니티 메시지
         private void Awake()
         {
             projectileSphereCollider = GetComponent<SphereCollider>();
@@ -41,31 +35,58 @@ namespace UnityPUBG.Scripts
 
         private void OnTriggerEnter(Collider other)
         {
-            var damageableEntity = other.gameObject.GetComponent<IDamageable>();
-            if (damageableEntity != null /* && other.tag != myPlayerTag*/)
+            if (!isFired || isInPool)
             {
-                damageableEntity.OnTakeDamage(projectileInfo.damage, projectileInfo.damageType);
-                other.attachedRigidbody.AddForce(transform.forward * 500f);
-                SaveToPool();
+                return;
             }
-        }
-        #endregion
 
-        #region PoolObject
+            if (firingOwner != null && other.transform.root == firingOwner.root)
+            {
+                return;
+            }
+
+            var damageableEntity = other.GetComponentInParent<IDamageable>();
+            if (damageableEntity == null)
+            {
+                return;
+            }
+
+            damageableEntity.OnTakeDamage(projectileInfo.damage, projectileInfo.damageType);
+
+            Rigidbody targetRigidbody = other.attachedRigidbody;
+            if (targetRigidbody == null)
+            {
+                targetRigidbody = other.GetComponentInParent<Rigidbody>();
+            }
+
+            if (targetRigidbody != null && projectileInfo.knockbackPower > 0f)
+            {
+                targetRigidbody.AddForce(projectileInfo.fireDirection * 500f * projectileInfo.knockbackPower);
+            }
+
+            SaveToPool();
+        }
+
         public override void OnObjectReuse()
         {
+            CancelInvoke(nameof(SaveToPool));
+            isInPool = false;
             isFired = false;
+            firingOwner = null;
         }
 
         public override void OnObjectSaveToPool()
         {
-
+            CancelInvoke(nameof(SaveToPool));
+            isFired = false;
+            isInPool = true;
+            firingOwner = null;
         }
-        #endregion
 
-        public void InitializeProjectile(ProjectileInfo projectileInfo, Vector3 startPosition)
+        public void InitializeProjectile(ProjectileInfo projectileInfo, Vector3 startPosition, Transform firingOwner)
         {
             this.projectileInfo = projectileInfo;
+            this.firingOwner = firingOwner;
             transform.position = startPosition;
             transform.LookAt(transform.position + projectileInfo.fireDirection);
             projectileSphereCollider.radius = projectileInfo.colliderRadius;
@@ -73,12 +94,25 @@ namespace UnityPUBG.Scripts
 
         public void Fire()
         {
+            if (isInPool)
+            {
+                return;
+            }
+
+            CancelInvoke(nameof(SaveToPool));
             isFired = true;
             Invoke(nameof(SaveToPool), projectileInfo.lifeTime);
         }
 
         private void SaveToPool()
         {
+            if (isInPool)
+            {
+                return;
+            }
+
+            isInPool = true;
+            CancelInvoke(nameof(SaveToPool));
             ObjectPoolManager.Instance.SaveObjectToPool(this);
         }
 
@@ -88,7 +122,6 @@ namespace UnityPUBG.Scripts
             public readonly float speed;
             public readonly float lifeTime;
             public readonly float colliderRadius;
-
             public readonly float damage;
             public readonly DamageType damageType;
             public readonly float knockbackPower;
@@ -104,6 +137,5 @@ namespace UnityPUBG.Scripts
                 this.knockbackPower = knockbackPower;
             }
         }
-
     }
 }

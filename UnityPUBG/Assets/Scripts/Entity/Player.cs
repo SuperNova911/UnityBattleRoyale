@@ -383,9 +383,10 @@ namespace UnityPUBG.Scripts.Entities
 
                     case DamageType.Normal:
                     default:
-                        float leftDamage = damage - CurrentShield;
-                        CurrentShield -= damage;
-                        CurrentHealth -= leftDamage;
+                        float shieldDamage = Mathf.Min(damage, CurrentShield);
+                        if (shieldDamage > 0f)
+                            CurrentShield -= shieldDamage;
+                        CurrentHealth -= damage - shieldDamage;
                         break;
                 }
             }
@@ -971,7 +972,7 @@ namespace UnityPUBG.Scripts.Entities
             var projectileBase = ObjectPoolManager.Instance.ReuseObject(projectileBasePrefab.gameObject).GetComponent<ProjectileBase>();
             var projectileInfo = new ProjectileBase.ProjectileInfo(attackDirection, requireAmmoData.ProjectileSpeed, rangeWeaponData.AttackRange / requireAmmoData.ProjectileSpeed,
                 requireAmmoData.ColliderRadius, rangeWeaponData.Damage, rangeWeaponData.DamageType, rangeWeaponData.KnockbackPower);
-            projectileBase.InitializeProjectile(projectileInfo, projectileFirePosition.position);
+            projectileBase.InitializeProjectile(projectileInfo, projectileFirePosition.position, transform);
 
             //발사 동기화
             photonView.RPC(nameof(SyncRangeAttack), PhotonTargets.Others, attackDirection, rangeWeaponData.ItemName, PhotonNetwork.player.NickName);
@@ -1255,7 +1256,7 @@ namespace UnityPUBG.Scripts.Entities
             var projectileBase = ObjectPoolManager.Instance.ReuseObject(projectileBasePrefab.gameObject).GetComponent<ProjectileBase>();
             var projectileInfo = new ProjectileBase.ProjectileInfo(attackDirection, requireAmmoData.ProjectileSpeed, rangeWeaponData.AttackRange / requireAmmoData.ProjectileSpeed,
                 requireAmmoData.ColliderRadius, rangeWeaponData.Damage, rangeWeaponData.DamageType, rangeWeaponData.KnockbackPower);
-            projectileBase.InitializeProjectile(projectileInfo, projectileFirePosition.position);
+            projectileBase.InitializeProjectile(projectileInfo, projectileFirePosition.position, transform);
 
             projectileBase.Fire();
         }

@@ -153,14 +153,14 @@ namespace UnityPUBG.Scripts.Logic
                 Debug.LogWarning($"{nameof(Player)}가 이미 탑승중입니다");
                 return;
             }
-            MyPlayerIsOnBoard = true;
-
             var player = EntityManager.Instance.MyPlayer;
             if (player == null)
             {
                 Debug.LogError($"");
                 return;
             }
+
+            MyPlayerIsOnBoard = true;
 
             //player.transform.position = new Vector3(0, -10, 0);
             var playerRigidBody = player.GetComponent<Rigidbody>();

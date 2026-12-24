@@ -33,6 +33,7 @@ namespace UnityPUBG.Scripts.MainMenu
 
         private string _gameVersion = "1";
         private bool isConnecting;
+        private UnityEngine.UI.Text progressText;
 
         #region MonoBehaviour CallBacks
         private void Awake()
@@ -50,7 +51,11 @@ namespace UnityPUBG.Scripts.MainMenu
 
         private void Start()
         {
-            progressLabel.SetActive(false);
+            if (progressLabel != null)
+            {
+                progressText = progressLabel.GetComponentInChildren<UnityEngine.UI.Text>();
+                progressLabel.SetActive(false);
+            }
             //controlPanel.SetActive(true);
         }
         #endregion
@@ -61,10 +66,20 @@ namespace UnityPUBG.Scripts.MainMenu
         /// </summary>
         public void Connect()
         {
+            if (isConnecting)
+                return;
+
             isConnecting = true;
-            progressLabel.SetActive(true);
-            GameObject.Find("TitleImage").SetActive(false);
-            controlPanel.SetActive(false);
+            SetProgressStatus("Connecting to match service...");
+            if (progressLabel != null)
+                progressLabel.SetActive(true);
+            if (PlayerCount != null)
+                PlayerCount.gameObject.SetActive(false);
+            GameObject titleImage = GameObject.Find("TitleImage");
+            if (titleImage != null)
+                titleImage.SetActive(false);
+            if (controlPanel != null)
+                controlPanel.SetActive(false);
 
             if (PhotonNetwork.connected)
             {
@@ -82,13 +97,24 @@ namespace UnityPUBG.Scripts.MainMenu
             //base.OnConnectedToMaster(); 
             Debug.Log("Launcher : OnConnectedToMaster() was called by PUN");
             if (isConnecting)
+            {
+                SetProgressStatus("Finding a match...");
                 PhotonNetwork.JoinRandomRoom();
+            }
         }
 
         public override void OnDisconnectedFromPhoton()
         {
-            progressLabel.SetActive(false);
-            controlPanel.SetActive(true);
+            isConnecting = false;
+            if (progressLabel != null)
+                progressLabel.SetActive(false);
+            if (controlPanel != null)
+                controlPanel.SetActive(true);
+            if (PlayerCount != null)
+            {
+                PlayerCount.text = "Connection lost. Tap Connect to retry.";
+                PlayerCount.gameObject.SetActive(true);
+            }
             //base.OnDisconnectedFromPhoton();
             //PhotonNetwork.LeaveRoom();
             Debug.LogWarning("Laucher : OnDisconnectedFromPhoton() was called by PUN");
@@ -100,14 +126,17 @@ namespace UnityPUBG.Scripts.MainMenu
 
             Debug.Log("Launcher : OnPhotonRandomJoinFailed() was called by PUN. No random room available, so we create one.\n Calling : PhotonNetwork.CreateRoom(null, new RoomOptions(){maxPlayers = MaxPlayerPerRoom}, null;");
 
+            SetProgressStatus("No open match found. Creating a room...");
             PhotonNetwork.CreateRoom(null, new RoomOptions() { MaxPlayers = MaxPlayersPerRoom }, null);
         }
 
         public override void OnJoinedRoom()
         {
+            isConnecting = false;
             PlayerCount.text = "Players : " + PhotonNetwork.playerList.Length + "/" + MaxPlayersPerRoom;
             PlayerCount.gameObject.SetActive(true);
-            progressLabel.transform.parent.gameObject.SetActive(false);
+            if (progressLabel != null && progressLabel.transform.parent != null)
+                progressLabel.transform.parent.gameObject.SetActive(false);
 
             Debug.Log("Launcher : OnJoinedRoom() called by PUN, Now this client is in a room");
 
@@ -117,6 +146,12 @@ namespace UnityPUBG.Scripts.MainMenu
             else
                 Debug.Log("PlayerCount : " + PhotonNetwork.playerList.Length);
 #endif
+        }
+
+        private void SetProgressStatus(string message)
+        {
+            if (progressText != null)
+                progressText.text = message;
         }
         #endregion
     }

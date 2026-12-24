@@ -15,6 +15,10 @@ namespace UnityPUBG.Scripts.Lobby
         [SerializeField]
         private int waitTime = 10;
 
+        private Coroutine gameStartCoroutine;
+        private bool isLoadingGame;
+        private UnityEngine.UI.Text countDownText;
+
         #region 유니티 메시지
         private void Start()
         {
@@ -37,9 +41,9 @@ namespace UnityPUBG.Scripts.Lobby
 
             if (PhotonNetwork.isMasterClient)
             {
-                Debug.Log("OnPhotonPlayerConnected is MasterClient " + PhotonNetwork.isMasterClient);
+                Debug.Log("OnPhotonPlayerConnected isMasterClient " + PhotonNetwork.isMasterClient);
 
-                if (PhotonNetwork.playerList.Length == MainMenu.Launcher.Instance.MaxPlayersPerRoom)
+                if (IsRoomFull())
                     StartGame();
                 else
                     Debug.Log("PlayerCount : " + PhotonNetwork.playerList.Length);
@@ -56,7 +60,13 @@ namespace UnityPUBG.Scripts.Lobby
             {
                 Debug.Log("OnPhotonPlayerConnected isMasterClient" + PhotonNetwork.isMasterClient);
 
-                //LoadGameRoom();
+                if (gameStartCoroutine != null && !IsRoomFull())
+                {
+                    StopCoroutine(gameStartCoroutine);
+                    gameStartCoroutine = null;
+                    if (countDownText != null)
+                        countDownText.text = "플레이어 대기 중...";
+                }
             }
         }
         #endregion
@@ -66,7 +76,16 @@ namespace UnityPUBG.Scripts.Lobby
         /// </summary>
         public void StartGame()
         {
-            StartCoroutine(GameStart());
+            if (!PhotonNetwork.isMasterClient || !IsRoomFull() || gameStartCoroutine != null || isLoadingGame)
+                return;
+
+            gameStartCoroutine = StartCoroutine(GameStart());
+        }
+
+        private bool IsRoomFull()
+        {
+            return MainMenu.Launcher.Instance != null &&
+                   PhotonNetwork.playerList.Length >= MainMenu.Launcher.Instance.MaxPlayersPerRoom;
         }
 
         private void LoadGameRoom()
@@ -85,17 +104,32 @@ namespace UnityPUBG.Scripts.Lobby
         #region 코루틴
         private IEnumerator GameStart()
         {
-            UnityEngine.UI.Text countDownText = GameObject.Find("StartCountDown").GetComponent<UnityEngine.UI.Text>();
+            GameObject countDownObject = GameObject.Find("StartCountDown");
+            countDownText = countDownObject != null ? countDownObject.GetComponent<UnityEngine.UI.Text>() : null;
 
             for (int i = 0; i < waitTime; i++)
             {
-                countDownText.text = "게임 시작까지 : " + (waitTime - i).ToString() + "초";
+                if (!PhotonNetwork.isMasterClient || !IsRoomFull())
+                {
+                    if (countDownText != null)
+                        countDownText.text = "플레이어 대기 중...";
+                    gameStartCoroutine = null;
+                    yield break;
+                }
+
+                if (countDownText != null)
+                    countDownText.text = "게임 시작까지 : " + (waitTime - i).ToString() + "초";
 
                 yield return new WaitForSeconds(1f);
             }
 
-            LoadGameRoom();
+            if (PhotonNetwork.isMasterClient && IsRoomFull())
+            {
+                isLoadingGame = true;
+                LoadGameRoom();
+            }
 
+            gameStartCoroutine = null;
             yield break;
         }
         #endregion

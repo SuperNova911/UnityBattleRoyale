@@ -3107,7 +3107,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: FxCan
+  m_Text: Post FX
 --- !u!222 &1131512734
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5048,7 +5048,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1769509350}
-        m_MethodName: ToggleFixedCanvas
+        m_MethodName: TogglePostProcess
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
